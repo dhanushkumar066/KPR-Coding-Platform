@@ -163,6 +163,22 @@ A rehearsal finds what no checklist does: the hall's firewall, the browser
 version on the lab machines, a projector that makes every student's second
 screen fire at once.
 
+Then clear the rehearsal before the real thing. A machine that has been
+practised on carries the practice — invented students, half-finished attempts,
+test papers called "asdf" — and on a laptop used for demos that is the first
+thing a teacher sees.
+
+```bash
+npm run reset            # shows what it would delete, deletes nothing
+npm run reset -- --yes --keep-staff
+```
+
+`--keep-staff` keeps the heads of department and teachers you have already
+added, with their departments, and clears everything else. If any attempt has
+been submitted it stops and makes you add `--discard-results`, because that is
+somebody's graded paper — export the marks first. `npm run seed` puts the
+sample question library back afterwards.
+
 Then set up backups. Git holds the code and none of the students' work:
 
 ```bash

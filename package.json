@@ -14,6 +14,7 @@
     "build": "npm run build --workspace client",
     "start": "npm run start --workspace server",
     "seed": "npm run seed --workspace server",
+    "reset": "npm run reset --workspace server --",
     "diagnose": "npm run diagnose --workspace server",
     "verify": "node scripts/verify-all.mjs",
     "migrate:iomode": "npm run migrate:iomode --workspace server",

@@ -8,6 +8,7 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node src/scripts/seed.js",
+    "reset": "node scripts/resetData.js",
     "diagnose": "node src/scripts/diagnose.js",
     "migrate:iomode": "node src/scripts/migrateIoMode.js",
     "verify:languages": "node src/scripts/verifyLanguages.js",
