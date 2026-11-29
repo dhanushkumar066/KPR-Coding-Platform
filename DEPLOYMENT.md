@@ -162,6 +162,16 @@ docker compose up -d
 ss -tlnp | grep 2358          # want 127.0.0.1:2358, not 0.0.0.0:2358
 ```
 
+**A WSL quirk, if you rehearse this on a laptop first.** Under WSL, publishing
+to `127.0.0.1` creates no host listener at all — no `docker-proxy`, no DNAT — so
+the judge becomes unreachable even from inside WSL, while the container itself
+still serves fine on its own address. Only `0.0.0.0` works there. This does not
+happen on a real Linux server, where the loopback binding above is correct. So
+if you develop against WSL, leave the local copy on `0.0.0.0` and let the server
+use the binding in this section. `preflight` will not try to check the binding
+on Windows at all, because Windows sees only the WSL port proxy, which always
+reports `127.0.0.1` no matter how the container is published.
+
 **Docker must be 26.x or older.** Docker 28+ removed cgroup v1 support and its
 daemon panics on a v1 host. If your Docker is newer:
 

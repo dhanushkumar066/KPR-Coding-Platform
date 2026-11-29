@@ -7,3 +7,8 @@ dist/
 server/tmp/
 server/uploads/
 .env.local-backup
+
+# A local MongoDB data directory, if mongod is pointed inside the project.
+# 200 MB of WiredTiger files, and it is the students' live data besides — it
+# belongs in mongodump backups, never in version control.
+.mongo-data/

@@ -143,10 +143,30 @@ async function checkJudge() {
    */
   if (base && /^https?:\/\/(127\.0\.0\.1|localhost)/.test(base)) {
     try {
+      /*
+       * On Windows this check cannot tell you the truth, so it must not claim to.
+       *
+       * Judge0 runs under WSL or a VM there, and Windows sees only the port
+       * proxy — which always reports 127.0.0.1 regardless of how the container
+       * is actually published. Measured on this machine: the container was on
+       * 0.0.0.0:2358, genuinely reachable, while Windows netstat showed
+       * 127.0.0.1 and the check called it safe. A security check that says
+       * "fine" when the thing is exposed is worse than one that admits it
+       * cannot see.
+       */
+      if (process.platform === 'win32') {
+        warn(
+          'Judge0 not exposed',
+          'cannot be checked from Windows — it sees only the WSL port proxy, which always reads 127.0.0.1. Check inside WSL: `ss -tln | grep 2358`.'
+        );
+        return;
+      }
+
       const { execSync } = await import('node:child_process');
-      const out = execSync('ss -tln 2>/dev/null || netstat -an 2>/dev/null', {
+      const out = execSync('ss -tln', {
         encoding: 'utf8',
         timeout: 5000,
+        stdio: ['ignore', 'pipe', 'ignore'],
       });
       const line = out.split('\n').find((l) => /[:.]2358\b/.test(l) && /LISTEN/i.test(l));
       if (line && /0\.0\.0\.0:2358|\*:2358|\[::\]:2358/.test(line)) {
