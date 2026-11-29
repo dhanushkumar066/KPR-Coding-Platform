@@ -1,13 +1,14 @@
 # Getting it in front of people
 
-Two ways, in the order most people want them. Do the first to show teachers it
-works; do the second when a class needs to actually sit a paper.
+Three ways, in the order you will want them. **A** shows teachers it works,
+from your laptop, free. **B** puts it on a rented server so a class can sit a
+real paper. **C** is where it should finally live: the college's own machine.
 
 Everything here assumes the repository is cloned and you are in its folder.
 
 ---
 
-## Step 0 — the one thing both paths need
+## Step 0 — the one thing all three paths need
 
 A Google OAuth client id. Without it nobody can sign in.
 
@@ -55,19 +56,32 @@ Share the link. Ctrl+C ends it.
 
 ## Path B — a real server
 
-For a class. **About an hour to set up, once. Roughly Rs 380 per month to run.**
+For a class. **About an hour to set up, once. Roughly Rs 450-550 per month to
+run.** Check the current price before you quote it to anyone — these move, and
+the plan named below has been renamed once already.
 
 Billing is hourly against that monthly cap, so a server you create for a
-three-day trial and then delete costs about Rs 40, not Rs 380. You can put it up
+three-day trial and then delete costs about Rs 50, not Rs 500. You can put it up
 for a demo, delete it, and create it again when the college is ready.
 
 ### 1. The machine
 
-**Hetzner CX22** (2 vCPU, 4 GB, ~EUR 3.79) at <https://hetzner.com/cloud>.
-Choose **Ubuntu 22.04** — not 24.04, see the note at the end.
+2 vCPU and 4 GB, running **Ubuntu 22.04** — not 24.04, see the note at the end.
+Two sensible places to get one:
 
-4 GB is the floor: Judge0 alone wants about 1.5 GB alongside MongoDB and the
-app. That comfortably runs 60 students, and 500 with room to spare.
+| | Where it runs | Rough cost | Why |
+|---|---|---|---|
+| **OVHcloud VPS** | Mumbai | ~Rs 450/mo | ~30 ms from Tamil Nadu |
+| **Hetzner** | Germany / Finland | ~Rs 450-550/mo | cheapest, simplest console |
+
+Prefer Mumbai. The app is fine over a slow link — it autosaves and survives
+disconnects — but every keystroke in the code editor and every palette click
+makes a round trip, and 150 ms from Europe is the difference between an editor
+that feels instant and one that feels like treacle. In a three-hour paper the
+students notice.
+
+4 GB is the floor either way: Judge0 alone wants about 1.5 GB alongside MongoDB
+and the app. That comfortably runs 60 students, and 500 with room to spare.
 
 ### 2. A domain, free
 
@@ -138,6 +152,36 @@ npm run preflight
 Every line must be `ok`. It runs real code through the sandbox rather than
 merely pinging it, because a judge that answers but cannot execute marks a whole
 paper zero while looking healthy.
+
+---
+
+## Path C — the college's own machine
+
+This is where it should end up. A department usually has a spare desktop or a
+rack machine doing very little; that is enough. It costs nothing per month, the
+students' answers never leave the campus, and the latency is as low as it gets.
+
+What it needs: Ubuntu 22.04, 4 GB of RAM, and a fixed address on the college
+network. Then exactly the same install as Path B:
+
+```bash
+git clone https://github.com/dhanushkumar066/KPR-Coding-Platform.git /opt/kpr-exams
+cd /opt/kpr-exams
+sudo bash scripts/setup-server.sh
+```
+
+The one thing to ask the college IT department for, and the one thing that
+cannot be worked around: **a hostname and a certificate.** Google will not
+accept a bare IP as a sign-in origin, and the session cookie is Secure, so
+`http://10.x.x.x:4000` can neither sign anyone in nor keep them signed in.
+
+Ask for a subdomain of the college's own domain — `exams.kpriet.ac.in` — and
+either a certificate for it, or permission to point it at the public internet
+for ninety seconds while `certbot` issues one. An internal-only DNS record plus
+a wildcard certificate the college already owns works just as well.
+
+If IT will not do this, Path B with a DuckDNS name is the fallback, and the
+machine can still sit on campus.
 
 ---
 
