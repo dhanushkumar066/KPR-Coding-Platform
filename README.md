@@ -684,6 +684,14 @@ tokenizers are included (`lib/monaco.js`).
 
 ## Production checklist
 
+**Putting this in front of a real class? Read [GO-LIVE.md](GO-LIVE.md).** It
+has what you need to buy, in what order, what each step breaks if you skip it,
+and the OAuth consent-screen trap that makes a working rehearsal fail a week
+later. [QUICKSTART.md](QUICKSTART.md) is the step-by-step;
+[DEPLOYMENT.md](DEPLOYMENT.md) has the reasoning and the mid-exam recovery.
+
+The short version:
+
 - [ ] `NODE_ENV=production`, `EXECUTOR=judge0`, `ALLOW_DEV_LOGIN=false`
 - [ ] `JWT_SECRET` ≥32 random characters
 - [ ] Serve over HTTPS (session cookies become `secure` automatically)

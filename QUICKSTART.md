@@ -1,8 +1,9 @@
 # Getting it in front of people
 
 Three ways, in the order you will want them. **A** shows teachers it works,
-from your laptop, free. **B** puts it on a rented server so a class can sit a
-real paper. **C** is where it should finally live: the college's own machine.
+from your laptop, free. **B** is the real one: a site of its own, on your own
+domain, that the college simply visits. **C** is only if they later ask to run
+the machine themselves.
 
 Everything here assumes the repository is cloned and you are in its folder.
 
@@ -83,11 +84,24 @@ students notice.
 4 GB is the floor either way: Judge0 alone wants about 1.5 GB alongside MongoDB
 and the app. That comfortably runs 60 students, and 500 with room to spare.
 
-### 2. A domain, free
+### 2. A domain
 
-<https://duckdns.org> -> sign in -> create `kpr-exams` -> set it to your
-server's IP. You get `kpr-exams.duckdns.org`, and Let's Encrypt will issue a
-certificate for it.
+This is a site of its own, not a page on the college's. You own the name, so
+nothing here waits on college IT, and the college just visits an address.
+
+**To try it out — free.** <https://duckdns.org> -> sign in -> create
+`kpr-exams` -> point it at your server's IP. You get
+`kpr-exams.duckdns.org`, and Let's Encrypt issues a certificate for it. Good
+enough for a paper with real students.
+
+**To hand it over — buy the name.** A `.in` runs roughly Rs 200-700 for the
+first year on an offer, renewing nearer Rs 900-1000 plus GST, so check the
+renewal and not just the headline price. Point its A record at the server and
+use that name everywhere below.
+
+Buy the name before the demo if you can. The address ends up in the Google
+OAuth client, in the share links, in the QR codes and in people's bookmarks,
+and moving it afterwards means redoing all of them.
 
 ### 3. cgroup v1, then reboot
 
@@ -155,11 +169,16 @@ paper zero while looking healthy.
 
 ---
 
-## Path C — the college's own machine
+## Path C — later, if the college wants it in-house
 
-This is where it should end up. A department usually has a spare desktop or a
-rack machine doing very little; that is enough. It costs nothing per month, the
-students' answers never leave the campus, and the latency is as low as it gets.
+Only if they ask. Path B is a site of its own that the college simply visits,
+which is the arrangement that needs nothing from them and can be handed over in
+an afternoon. This is the version where they take the machine as well, and it
+is worth knowing the shape of it before somebody asks in a meeting.
+
+What it buys them: no monthly cost, the students' answers never leave the
+campus, and the lowest latency there is. What it costs: their IT department
+has to care, which is the part that takes months rather than minutes.
 
 What it needs: Ubuntu 22.04, 4 GB of RAM, and a fixed address on the college
 network. Then exactly the same install as Path B:
@@ -180,8 +199,9 @@ either a certificate for it, or permission to point it at the public internet
 for ninety seconds while `certbot` issues one. An internal-only DNS record plus
 a wildcard certificate the college already owns works just as well.
 
-If IT will not do this, Path B with a DuckDNS name is the fallback, and the
-machine can still sit on campus.
+If IT will not do this, stay on Path B. The machine can still sit on campus
+and answer to your own domain — the students cannot tell the difference, and
+you keep the ability to fix things without filing a ticket.
 
 ---
 
