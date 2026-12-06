@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
+import compression from 'compression';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
@@ -29,6 +30,17 @@ export function createApp() {
 
   app.set('trust proxy', 1);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  /*
+   * Compress responses.
+   *
+   * In the standard deployment nginx does this and gets there first, so this
+   * costs nothing. It matters when nginx is not in front: the laptop demo over
+   * a tunnel, a direct :4000, or a server where the nginx step was skipped.
+   * The client build is 3.1 MB and about 836 KB compressed, nearly all of it
+   * the editor — a difference a student on mobile data feels immediately, and
+   * one a hall of 2000 feels all at once.
+   */
+  app.use(compression());
   app.use(cors({ origin: env.clientOrigin, credentials: true }));
   // Student code and pasted allowlists can be sizeable; 100kb is not enough.
   app.use(express.json({ limit: '2mb' }));

@@ -100,6 +100,7 @@ echo "${DIM}    $(docker --version 2>/dev/null || echo 'docker missing')${RST}"
 
 command -v nginx   >/dev/null || { say "  nginx"; apt-get install -y -qq nginx >/dev/null; }
 command -v certbot >/dev/null || apt-get install -y -qq certbot python3-certbot-nginx >/dev/null
+command -v ufw     >/dev/null || apt-get install -y -qq ufw >/dev/null
 command -v unzip   >/dev/null || apt-get install -y -qq unzip >/dev/null
 command -v git     >/dev/null || apt-get install -y -qq git >/dev/null
 
@@ -228,6 +229,26 @@ server {
 
     client_max_body_size 8M;   # question images
 
+    # Compress. Ubuntu's default nginx.conf switches gzip on but leaves
+    # gzip_types at the default, which is text/html alone — so without this
+    # the javascript ships raw. Measured on this build: 2.78 MB becomes
+    # 737 KB, and the whole app 3.1 MB becomes about 836 KB. Across a hall of
+    # 2000 that is the difference between 6.2 GB and 1.7 GB, on a morning when
+    # every student loads the page inside the same two minutes.
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_min_length 1024;
+    gzip_comp_level 5;
+    gzip_types
+        application/javascript
+        application/json
+        application/wasm
+        image/svg+xml
+        text/css
+        text/javascript
+        text/plain;
+
     location / {
         proxy_pass http://127.0.0.1:4000;
         proxy_http_version 1.1;
@@ -247,6 +268,34 @@ NGINX
     || warn "nginx config test failed — check it before going live."
 else
   warn "nginx is not installed; skipping. The app still listens on :4000."
+fi
+
+# ---------------------------------------------------------------------------
+say "Firewall"
+# ---------------------------------------------------------------------------
+# The app binds every interface, so without this http://SERVER_IP:4000 serves
+# it directly, around nginx and around TLS. Judge0 and mongod listen locally
+# only, but a firewall is what keeps that true after somebody edits a compose
+# file six months from now.
+#
+# Order matters: SSH is allowed before ufw is enabled, never after. Getting
+# that backwards locks you out of a machine you may be holding by its IP alone.
+if command -v ufw >/dev/null; then
+  ufw allow OpenSSH >/dev/null 2>&1 || ufw allow 22/tcp >/dev/null 2>&1
+  ufw allow 80/tcp  >/dev/null 2>&1
+  ufw allow 443/tcp >/dev/null 2>&1
+  if ufw status | grep -q "Status: active"; then
+    echo "${DIM}    already on; 22, 80 and 443 allowed${RST}"
+  else
+    if ufw --force enable >/dev/null 2>&1; then
+      echo "${DIM}    on — 22, 80, 443 open; 4000 and 2358 closed to the outside${RST}"
+    else
+      warn "ufw would not enable. Check: ufw status"
+    fi
+  fi
+else
+  warn "ufw is not installed, so :4000 and :2358 are reachable from outside."
+  warn "  sudo apt install ufw && sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable"
 fi
 
 # ---------------------------------------------------------------------------
